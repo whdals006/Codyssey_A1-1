@@ -132,3 +132,63 @@ Thumbs.db
 git init
 ```
 
+## [2단계] 데이터셋 준비 및 기본 탐색
+
+### 목표
+
+Kaggle에서 데이터를 다운받아서, Pandas를 이용해 데이터의 구조 분석
+
+1. Kaggle 데이터셋 다운로드
+2. CSV 파일을 프로젝트에 배치
+3. 데이터 로드 및 기본 정보 확인
+4. head(), info(), describe() 실행
+5. 결측치, 취소 거래, 거래 기간 확인
+6. 분석 결과 해석 및 Notebook 저장
+
+### Kaggle 데이터셋 다운
+
+데이터셋 다운 받아서 data/raw 디렉토리로 이동.
+
+* 데이터 크기 확인
+
+```python
+import pandas as pd
+
+# 데이터 파일 불러오기
+df = pd.read_csv(
+    "data/raw/online_retail_II.csv",
+    encoding="utf-8-sig",
+    low_memory=False
+)
+
+# 데이터 크기 확인
+print(df.shape)
+
+# 결과
+# (행 개수, 컬럼 개수)
+# (1067371, 8)
+```
+
+### Jupyter Notebook 생성
+
+실제 분석 내용을 기록할 Notebook 파일.
+
+| 셀 | 종류 | 내용 |
+| :--- | :--- | :--- |
+| 셀01 | Markdown | 프로젝트 소개 |
+| 셀02 | Code | 라이브러리 불러오기 |
+| 셀03 | Code | 데이터 로드 |
+| 셀04 | Code | 데이터 기본 탐색 |
+| 셀05 | Code | 결측치 및 데이터 특성 확인 |
+| 셀06 | Markdown | 데이터 분석 결과 해석 |
+| 셀07 |  |  |
+| 셀08 |  |  |
+| 셀09 |  |  |
+| 셀10 |  |  |
+| 셀11 |  |  |
+| 셀12 |  |  |
+| 셀13 |  |  |
+| 셀14 |  |  |
+| 셀15 |  |  |
+| 셀16 |  |  |
+| 셀17 |  |  |
