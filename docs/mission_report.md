@@ -169,7 +169,7 @@ print(df.shape)
 # (1067371, 8)
 ```
 
-### Jupyter Notebook 생성
+### Jupyter Notebook 작성
 
 실제 분석 내용을 기록할 Notebook 파일.
 
@@ -223,3 +223,264 @@ DataAnalyzer 클래스를 실제 Python 파일에 구현하고 기능을 검증
 | `summary_statistics()` | 기술통계량 계산 |
 | `calculate_rfm()` | RFM 계산 |
 | `save_processed_data()` | 처리 데이터 저장 |
+
+### 기능 테스트
+
+* 데이터 로드 기능 테스트
+
+```python
+from src import DataAnalyzer
+
+# DataAnalyzer 객체 생성
+analyzer = DataAnalyzer(
+    data_path="data/raw/online_retail_II.csv",
+    random_state=42
+)
+
+# CSV 데이터 로드
+df = analyzer.load_data(encoding="utf-8-sig")
+
+# 데이터 확인
+print("데이터 로드 성공!")
+print("데이터 크기:", df.shape)
+
+# 컬럼명 확인
+print("컬럼 목록:")
+print(df.columns.tolist())
+
+# 데이터 타입 확인
+print("\n데이터 타입:")
+print(df.dtypes)
+```
+
+```python
+# 결과
+
+데이터 로드 성공!
+데이터 크기: (1067371, 8)
+컬럼 목록: ['Invoice', 'StockCode', 'Description', 'Quantity', 'InvoiceDate', 'Price', 'CustomerID', 'Country']
+데이터 타입:
+Invoice                string
+StockCode              string
+Description            string
+Quantity                int64
+InvoiceDate    datetime64[us]
+Price                 float64
+CustomerID              Int64
+Country                string
+dtype: object
+```
+
+* 결측치 현황 테스트
+
+```python
+# 결측치 현황 조회
+missing_summary = analyzer.get_missing_summary()
+
+print("결측치 현황")
+print(missing_summary)
+```
+
+```python
+# 결과
+
+결측치 현황
+             MissingCount  MissingRatio(%)
+CustomerID         243007        22.766873
+Description          4382         0.410541
+```
+
+* 결측치 처리 테스트
+
+```python
+# 처리 전 결측치 확인
+missing_before = analyzer.get_missing_summary()
+
+print("결측치 처리 전")
+print(missing_before)
+
+# 그룹별 통계를 이용한 결측치 처리
+analyzer.handle_missing_values(
+    strategy="group_median",
+    group_col="StockCode",
+    columns=["Description", "Price"]
+)
+
+# 처리 후 결측치 확인
+missing_after = analyzer.get_missing_summary()
+
+print("\n결측치 처리 후")
+print(missing_after)
+```
+
+```python
+# 결과
+
+결측치 처리 전
+             MissingCount  MissingRatio(%)
+CustomerID         243007        22.766873
+Description          4382         0.410541
+
+결측치 처리 후
+            MissingCount  MissingRatio(%)
+CustomerID        243007        22.766873
+```
+
+* IQR 이상치 탐지 기능 테스트
+
+```python
+# 테스트용 DataAnalyzer 객체 생성
+test_analyzer = DataAnalyzer(
+    data_path="data/raw/online_retail_II.csv",
+    random_state=42
+)
+
+# 기존 분석 객체의 데이터를 복사
+test_analyzer.df = analyzer.df.copy()
+
+# Price 컬럼의 이상치 탐지
+price_outliers = test_analyzer.detect_outliers(
+    column="Price",
+    threshold=1.5,
+    action="flag"
+)
+
+print("IQR 이상치 탐지 결과")
+
+print("이상치 개수:", len(price_outliers))
+
+print(
+    "이상치 경계값:",
+    test_analyzer.outlier_bounds["Price"]
+)
+
+print("\n이상치 데이터 예시")
+print(price_outliers[["StockCode", "Price"]].head())
+```
+
+```python
+# 결과
+
+IQR 이상치 탐지 결과
+이상치 개수: 68105
+이상치 경계값: (-3.1000000000000005, 8.5)
+
+이상치 데이터 예시
+    StockCode   Price
+35      21360    9.95
+38      35400    8.95
+89       POST   18.00
+126      POST  141.00
+131     22180    9.95
+```
+
+* 이상치 탐지의 핵심 원리
+
+```
+IQR = Q3 - Q1
+Lower = Q1 - 1.5 X IQR
+Upper = Q3 + 1.5 X IQR
+```
+
+하한보다 작거나 상한보다 큰 값을 **이상치**라고 판단한다.
+
+
+## [4단계] 멀티모달 피처 엔지니어링
+
+### 목표
+
+숫자, 텍스트, 이미지 배열이라는 서로 다른 유형의 데이터를 수치형 피처로 변환.
+
+1. 거래 금액 계산
+2. 상품명에서 단어 수와 문자열 길이 추출
+3. NumPy를 활용한 가상 이미지 배열 생성
+4. 이미지별 평균과 표준편차 계산
+5. 벡터 연산 및 재현성 검증
+
+### Jupyter Notebook 작성
+
+| 셀 | 종류 | 내용 |
+| :--- | :--- | :--- |
+| 셀07 | Code | DataAnalyzer 불러오기 |
+| 셀08 | Code | 결측치 처리 메서드 호출 |
+| 셀09 | Code | 정상 판매 거래만 추출 |
+| 셀10 | Code | 거래 금액, 텍스트, 가상 이미지 피처 생성 |
+| 셀11 | Code | 피처 생성 결과 검증: ① 가상 이미지 배열 확인 |
+| 셀12 | Code | 피처 생성 결과 검증: ② 이미지 통계량 확인 |
+| 셀13 | Code | 피처 생성 결과 검증: ③ 동일 상품의 이미지 피처 일관성 확인 |
+| 셀14 | Code | 피처 생성 결과 검증: ④ 필수 피처 검증 |
+
+### 거래 금액 피처 생성
+
+거래 금액 계산 방법
+
+> LineAmount = Quantity X Price
+
+이 기능은 `create_features()` 메서드에 구현되어 있다.
+
+### 텍스트 피처 엔지니어링
+
+상품명에서 두 가지 파생 변수를 생성
+
+| 피처 | 설명 | 예시 |
+| :--- | :--- | :--- |
+| WordCount | 상품명의 단어 개수 | RED WOOLLY HOTTIE → 3 |
+| TextLength | 상품명의 문자열 길이 | RED WOOLLY HOTTIE → 17 |
+
+이 기능은 `add_text_features()` 메서드로 처리한다.
+
+### Numpy 가상 이미지 배열 생성
+
+실제 상품 이미지가 없기 때문에 NumPy를 활용해 재현 가능한 가상 이미지 배열을 만든다.
+
+이미지 하나의 크기는 다음과 같다.
+
+$$
+16 \times 16 = 256 \text{ pixels}
+$$
+
+각 픽셀은 0부터 255까지의 정수 값을 가지도록 한다.
+
+```
+<가상 이미지 배열 구조>
+
+높이 : 16
+너비 : 16
+자료형 : uint8
+```
+
+* 이미지 평균 계산
+
+이미지 하나의 평균은 256개 픽셀 값의 평균이다.
+
+$$
+Mean = \frac{1}{N}\sum_{i=1}^{N}x_i
+$$
+
+* 이미지 표준편차 계산
+
+표준편차는 픽셀 값이 평균으로부터 얼마나 떨어져 있는지를 나타낸다.
+
+$$
+Std = \sqrt{\frac{1}{N}\sum_{i=1}^{N}(x_i-Mean)^2}
+$$
+
+여기서 Numpy의 벡터 연산을 사용한다.
+
+```python
+image_means = synthetic_images.mean(axis=(1, 2))
+image_stds = synthetic_images.std(axis=(1, 2))
+```
+
+```
+이미지 배열의 축 이해하기
+
+(상품 수, 높이, 너비)
+
+axis=0 : 상푼 간 방향
+axis=1 : 이미지의 높이 방향
+axis=2 : 이미지의 너비 방향
+
+따라서 axis=(1,2)는 상품 이미지 하나의 모든 픽셀을 대상으로 계산하라는 뜻
+```
+
