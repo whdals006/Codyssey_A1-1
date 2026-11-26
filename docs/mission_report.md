@@ -726,5 +726,48 @@ RFM 점수를 기반으로 고객을 분류한다.
 
 고객 그룹별 인원수를 막대그래프로 표현.
 
+### RFM 결과 저장
+
+```
+data/
+└── processed/
+    ├── rfm_customer_segments.csv
+    └── rfm_segment_summary.csv
+```
+
 ### RFM 분석 최종 검증
+
+
+## [7단계] README 및 비즈니스 인사이트 작성
+
+### 목표
+
+1. 분석 결과를 정리해 README.md 작성
+2. 실제 수치에 근거한 비즈니스 인사이트 3가지 이상 작성
+3. 분석 결과 파일 저장
+4. 프로젝트 실행 방법 및 데이터 출처 정리
+5. GitHub에서 읽기 쉬운 문서 구성
+
+### Jupyter Notebook 작성 
+
+| 셀 | 종류 | 내용 |
+| :--- | :--- | :--- |
+| 셀40 | Markdown | RFM 분석 결과 및 비즈니스 인사이트 |
+| 셀41 | Code | 비즈니스 인사이트 작성에 필요한 핵심 수치 계산 |
+| 셀42 | Code | 최종 분석 결과를 CSV 파일로 저장 |
+
+### 분석 결과를 Notebook에 정리
+
+### 최종 분석 결과 파일 저장
+
+```
+data/
+└── processed/
+    ├── online_retail_processed.csv
+    ├── rfm_customer_segments.csv
+    ├── rfm_segment_summary.csv
+    └── monthly_sales.csv
+```
+
+### README.md 작성
 
