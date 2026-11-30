@@ -181,17 +181,6 @@ print(df.shape)
 | 셀04 | Code | 데이터 기본 탐색 |
 | 셀05 | Code | 결측치 및 데이터 특성 확인 |
 | 셀06 | Markdown | 데이터 분석 결과 해석 |
-| 셀07 |  |  |
-| 셀08 |  |  |
-| 셀09 |  |  |
-| 셀10 |  |  |
-| 셀11 |  |  |
-| 셀12 |  |  |
-| 셀13 |  |  |
-| 셀14 |  |  |
-| 셀15 |  |  |
-| 셀16 |  |  |
-| 셀17 |  |  |
 
 ## [3단계] 데이터 분석 파이프라인 구현
 
@@ -209,20 +198,22 @@ DataAnalyzer 클래스를 실제 Python 파일에 구현하고 기능을 검증
 
 | 메서드 | 역할 |
 | :--- | :--- |
-| `__init__()` | 객체 초기화 |
-| `_normalize_columns()` | 컬럼명 통일 |
-| `_convert_column_types()` | 데이터 타입 변환 |
-| `_require_data()` | 데이터 로드 여부 확인 |
-| `load_data()` | CSV 로드 |
-| `get_missing_summary()` | 결측치 현황 확인 |
+| `__init__()` | DataAnalyzer 객체 초기화 |
+| `_normalize_columns()` | 데이터셋마다 다를 수 있는 컬럼명을 통일 |
+| `_convert_column_types()` | 데이터 타입을 분석하기 적합한 형태로 변환 |
+| `_require_data()` | 데이터가 정상적으로 로드됬는지 확인 |
+| `load_data()` | CSV 파일을 로드 |
+| `get_missing_summary()` | column별 결측치 개수와 비율 확인 |
+| `first_mode` | series에서 최빈값 중 첫 번째 값을 반환 |
 | `handle_missing_values()` | 결측치 처리 |
-| `detect_outliers()` | IQR 이상치 탐지 |
+| `detect_outliers()` | IQR 방식을 사용하여 이상치 탐지 |
 | `add_text_features()` | 텍스트 피처 생성 |
-| `add_synthetic_image_features()` | 가상 이미지 피처 생성 |
-| `create_features()` | 피처 엔지니어링 통합 |
-| `summary_statistics()` | 기술통계량 계산 |
-| `calculate_rfm()` | RFM 계산 |
-| `save_processed_data()` | 처리 데이터 저장 |
+| `add_synthetic_image_features()` | Numpy를 사용하여 재현 가능한 가상 이미지 배열 생성 |
+| `create_features()` | 거래금액, 텍스트, 가상 이미지 피처를 한 번에 생성 |
+| `summary_statistics()` | 수치형 컬럼의 주요 기술통계량을 계산 |
+| `_quantile_scores()` | 값을 분위수 기준으로 점수화한다 |
+| `calculate_rfm()` | 고객별 RFM 지표를 계산하고 고객을 세분화한다 |
+| `save_processed_data()` | 전처리된 데이터를 CSV 파일로 저장 |
 
 ### 기능 테스트
 
